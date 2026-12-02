@@ -1,16 +1,19 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
-import { ArrowLeft } from 'lucide-vue-next';
+import { ArrowLeft, Info } from 'lucide-vue-next';
 import { computed, watch } from 'vue';
 import { useI18n } from 'vue-i18n';
-import Heading from '@/components/shared/Heading.vue';
-import { Button } from '@/components/ui/button';
 import GeneralInformationCard from '@/components/type-projet/CreerProjetComponents/GeneralInformationCard.vue';
 import ProjectTypeCard from '@/components/type-projet/CreerProjetComponents/ProjectTypeCard.vue';
-import SubmissionSettingsCard from '@/components/type-projet/CreerProjetComponents/SubmissionSettingsCard.vue';
 import SectionsList from '@/components/type-projet/CreerProjetComponents/SectionsList.vue';
+import SubmissionSettingsCard from '@/components/type-projet/CreerProjetComponents/SubmissionSettingsCard.vue';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
+import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
+import type { NiveauSection } from '@/lib/planSections';
 import typesProjets from '@/routes/types-projets';
+import type { BreadcrumbItem } from '@/types';
 
 const { t } = useI18n();
 
@@ -18,6 +21,7 @@ type Cours = {
     id: number;
     nom_cours: string;
     code: string;
+    groupe: string;
 };
 
 type Props = {
@@ -26,12 +30,20 @@ type Props = {
 
 const props = defineProps<Props>();
 
+const filAriane = useFilAriane();
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    ...filAriane.cheminCours(props.cours),
+    filAriane.typesProjets(props.cours),
+    filAriane.courant(filAriane.t('breadcrumbs.new_masculine')),
+]);
+
 type SectionType = 'texte' | 'paragraphes' | 'individuel' | 'entrevue';
 
 type SectionFormItem = {
     label: string;
     description: string;
     type: SectionType;
+    niveau: NiveauSection;
 };
 
 const sectionTypes = computed<
@@ -89,20 +101,6 @@ const form = useForm({
 });
 
 /**
- * Ajoute une nouvelle section vide à la fin de la liste.
- */
-function ajouterSection() {
-    form.sections.push({ label: '', description: '', type: 'texte' });
-}
-
-/**
- * Supprime la section à l'index donné.
- */
-function supprimerSection(idx: number) {
-    form.sections.splice(idx, 1);
-}
-
-/**
  * Réinitialise les champs non-applicables lors du changement de type.
  * Les options d'export et les sections n'ont aucun sens pour un musée virtuel.
  */
@@ -130,10 +128,10 @@ function creer() {
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="$t('types_projet.create.page_title')" />
 
-        <div class="mx-auto mt-2 flex max-w-2xl flex-col gap-6">
+        <div class="mx-auto mt-2 flex max-w-2xl flex-col gap-3">
             <!-- En-tête -->
             <div>
                 <Link
@@ -143,8 +141,19 @@ function creer() {
                     <ArrowLeft class="h-3.5 w-3.5" />
                     {{ $t('types_projet.create.back') }}
                 </Link>
-                <Heading :title="$t('types_projet.create.heading_title')" />
+                <h1 class="text-xl font-bold">
+                    {{ $t('types_projet.create.heading_title') }}
+                </h1>
             </div>
+
+            <Alert
+                class="border-sky-300 bg-sky-50 text-sky-800 dark:border-sky-700 dark:bg-sky-950 dark:text-sky-200"
+            >
+                <Info />
+                <AlertDescription class="text-sky-800 dark:text-sky-200">
+                    {{ $t('types_projet.edit.info_intro_conclusion') }}
+                </AlertDescription>
+            </Alert>
 
             <!-- Informations générales -->
             <GeneralInformationCard :form="form" :errors="form.errors" />
@@ -158,15 +167,13 @@ function creer() {
             <!-- Liste des sections -->
             <SectionsList
                 v-if="form.type === 'standard'"
-                :form="form"
+                v-model:sections="form.sections"
                 :errors="form.errors"
                 :section-types="sectionTypes"
-                @add="ajouterSection"
-                @remove="supprimerSection"
             />
 
             <!-- Bouton créer -->
-            <div class="mb-2 flex justify-end">
+            <div class="mt-4 mb-2 flex justify-end">
                 <Button :disabled="form.processing" @click="creer">
                     {{
                         form.processing

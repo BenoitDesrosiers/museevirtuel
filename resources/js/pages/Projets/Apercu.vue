@@ -1,11 +1,16 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
 import { ArrowLeft, Download, Eye } from 'lucide-vue-next';
-import Heading from '@/components/shared/Heading.vue';
+import { computed } from 'vue';
 import ApercuSection from '@/components/projets/ApercuSection.vue';
+import Heading from '@/components/shared/Heading.vue';
 import BoutonTooltip from '@/components/ui/BoutonTooltip.vue';
 import { Button } from '@/components/ui/button';
+import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { numerotation } from '@/lib/planSections';
+import type { NiveauSection } from '@/lib/planSections';
+import type { BreadcrumbItem } from '@/types';
 
 type Membre = {
     id: number;
@@ -40,6 +45,7 @@ type Section = {
     label: string;
     description: string | null;
     ordre: number;
+    niveau: NiveauSection;
     type: 'texte' | 'paragraphes' | 'individuel';
     contenu: string | null;
     paragraphes: Paragraphe[] | null;
@@ -64,13 +70,20 @@ const props = defineProps<{
     estEnseignant: boolean;
 }>();
 
+/** Numéro de chaque section dans le plan, dans l'ordre des sections. */
+const numeros = computed(() => numerotation(props.sections));
+
 /** Construit l'URL de base pour les routes du projet de ce groupe. */
 const baseUrl = `/cours/${props.classe.cours_id}/classes/${props.groupe.classe_id}/groupes/${props.groupe.id}/projets/${props.typeProjet.id}`;
 
+const filAriane = useFilAriane();
+const breadcrumbs = computed<BreadcrumbItem[]>(() =>
+    filAriane.cheminDepuisUrl(),
+);
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout :breadcrumbs="breadcrumbs">
         <Head
             :title="`${$t('apercu.preview_label')} — ${projet?.titre_projet ?? $t('projets.index.heading_title')}`"
         />
@@ -158,10 +171,11 @@ const baseUrl = `/cours/${props.classe.cours_id}/classes/${props.groupe.classe_i
                 </p>
 
                 <ApercuSection
-                    v-for="section in sections"
+                    v-for="(section, idx) in sections"
                     :key="section.id"
                     :section="section"
                     :membres="membres"
+                    :numero="numeros[idx]"
                 />
             </template>
 

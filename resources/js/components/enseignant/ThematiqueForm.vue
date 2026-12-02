@@ -1,11 +1,16 @@
 ﻿<script setup lang="ts">
 import { useForm } from '@inertiajs/vue3';
 import { ArrowLeft } from 'lucide-vue-next';
+import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import InputError from '@/components/shared/InputError.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
+import type { BreadcrumbItem } from '@/types';
 
 type Thematique = {
     id: number;
@@ -17,6 +22,20 @@ const props = defineProps<{
     thematique?: Thematique;
     mode: 'create' | 'edit';
 }>();
+const { t } = useI18n();
+const filAriane = useFilAriane();
+
+// Accueil › Thématiques › Nouvelle / Accueil › Thématiques › Modifier « nom »
+const breadcrumbs = computed<BreadcrumbItem[]>(() => [
+    filAriane.accueil(),
+    filAriane.thematiques(),
+    filAriane.courant(
+        props.mode === 'edit' && props.thematique
+            ? t('breadcrumbs.edit_named', { nom: props.thematique.nom })
+            : t('breadcrumbs.new_feminine'),
+    ),
+]);
+
 const form = useForm({
     nom: props.thematique?.nom ?? '',
     description: props.thematique?.description ?? '',
@@ -38,7 +57,7 @@ function submit(): void {
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout :breadcrumbs="breadcrumbs">
         <div class="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
             <div class="flex items-center gap-3">
                 <Button variant="ghost" size="icon" as-child
@@ -94,7 +113,7 @@ function submit(): void {
                     <Label for="desc-theme">{{
                         $t('enseignant.index.modal_thematic_description')
                     }}</Label
-                    ><Input
+                    ><Textarea
                         id="desc-theme"
                         v-model="form.description"
                         :placeholder="

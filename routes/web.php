@@ -15,7 +15,14 @@ use App\Http\Controllers\Cours\CoursReferenceController;
 use App\Http\Controllers\Cours\EcheancierController;
 use App\Http\Controllers\Cours\TableauBordEtudiantController;
 use App\Http\Controllers\Cours\TransfererCoursController;
+use App\Http\Controllers\Enseignant\EchangesEnseignantController;
+use App\Http\Controllers\Enseignant\EcheancierEnseignantController;
 use App\Http\Controllers\Enseignant\EnseignantController;
+use App\Http\Controllers\Enseignant\GabaritsEnseignantController;
+use App\Http\Controllers\Enseignant\GroupesEnseignantController;
+use App\Http\Controllers\Enseignant\MediasEnseignantController;
+use App\Http\Controllers\Enseignant\ProjetsEnseignantController;
+use App\Http\Controllers\Enseignant\QuestionsEnseignantController;
 use App\Http\Controllers\Enseignant\ThematiqueController;
 use App\Http\Controllers\Etudiant\EtudiantController;
 use App\Http\Controllers\Etudiant\EtudiantReferenceController;
@@ -180,11 +187,26 @@ Route::middleware(['auth', 'role:enseignant,admin'])->group(function () {
     Route::get('/enseignant', [EnseignantController::class, 'index'])
         ->name('enseignant.index');
 
+    Route::get('/enseignant/cours', [CoursController::class, 'index'])
+        ->name('enseignant.cours.index');
+
     Route::get('/enseignant/cours/create', [CoursController::class, 'create'])
         ->name('enseignant.cours.create');
 
     Route::get('/enseignant/cours/{cours}/edit', [CoursController::class, 'edit'])
         ->name('enseignant.cours.edit');
+
+    Route::get('/enseignant/thematiques', [ThematiqueController::class, 'index'])
+        ->name('enseignant.thematiques.index');
+
+    Route::get('/enseignant/classes', [ClasseController::class, 'index'])
+        ->name('enseignant.classes.index');
+
+    Route::get('/enseignant/groupes', GroupesEnseignantController::class)
+        ->name('enseignant.groupes.index');
+
+    Route::get('/enseignant/projets', ProjetsEnseignantController::class)
+        ->name('enseignant.projets.index');
 
     Route::get('/enseignant/thematiques/create', [ThematiqueController::class, 'create'])
         ->name('enseignant.thematiques.create');
@@ -214,9 +236,6 @@ Route::middleware(['auth', 'role:enseignant,admin'])->group(function () {
     // Documents du cours
     Route::post('/cours/{cours}/documents', [CoursDocumentController::class, 'store'])
         ->name('cours.documents.store');
-
-    Route::get('/cours/{cours}/documents/{document}/download', [CoursDocumentController::class, 'download'])
-        ->name('cours.documents.download');
 
     Route::delete('/cours/{cours}/documents/{document}', [CoursDocumentController::class, 'destroy'])
         ->name('cours.documents.destroy');
@@ -269,6 +288,39 @@ Route::middleware(['auth', 'role:enseignant,admin'])->group(function () {
         ->name('groupes.destroy');
 
     // Fiche détail + approbation / déclin des témoins liés aux thématiques de l'enseignant
+    Route::get('/enseignant/medias', [MediasEnseignantController::class, 'index'])
+        ->name('enseignant.medias.index');
+
+    Route::get('/enseignant/medias/{groupe}', [MediasEnseignantController::class, 'show'])
+        ->name('enseignant.medias.show');
+
+    Route::get('/enseignant/gabarits', [GabaritsEnseignantController::class, 'index'])
+        ->name('enseignant.gabarits.index');
+
+    Route::get('/enseignant/gabarits/{gabarit}', [GabaritsEnseignantController::class, 'show'])
+        ->name('enseignant.gabarits.show');
+
+    Route::get('/enseignant/questions', [QuestionsEnseignantController::class, 'index'])
+        ->name('enseignant.questions.index');
+
+    Route::get('/enseignant/questions/{section}', [QuestionsEnseignantController::class, 'show'])
+        ->name('enseignant.questions.show');
+
+    Route::get('/enseignant/echeancier', [EcheancierEnseignantController::class, 'index'])
+        ->name('enseignant.echeancier.index');
+
+    Route::get('/enseignant/echeancier/{cours}', [EcheancierEnseignantController::class, 'show'])
+        ->name('enseignant.echeancier.show');
+
+    Route::get('/enseignant/echanges', EchangesEnseignantController::class)
+        ->name('enseignant.echanges.index');
+
+    Route::get('/enseignant/visios', [VisioConferenceController::class, 'index'])
+        ->name('enseignant.visios.index');
+
+    Route::get('/enseignant/temoins', [TemoinApprobationController::class, 'index'])
+        ->name('enseignant.temoins.index');
+
     Route::get('/enseignant/temoins/{user}', [TemoinApprobationController::class, 'show'])
         ->name('enseignant.temoins.show');
 
@@ -312,6 +364,9 @@ Route::middleware(['auth', 'role:enseignant,admin'])->group(function () {
 
     Route::patch('/cours/{cours}/types-projets/{typeProjet}/toggle-accessible', [TypeProjetController::class, 'toggleAccessible'])
         ->name('types-projets.toggle-accessible');
+
+    Route::put('/cours/{cours}/types-projets/{typeProjet}/accessibilite', [TypeProjetController::class, 'updateAccessibilite'])
+        ->name('types-projets.accessibilite.update');
 
     Route::delete('/cours/{cours}/types-projets/{typeProjet}', [TypeProjetController::class, 'destroy'])
         ->name('types-projets.destroy');
@@ -473,16 +528,6 @@ Route::middleware(['auth', 'role:etudiant'])->group(function () {
 
     // Routes sur un cours spécifique — bloquées si le cours est verrouillé
     Route::middleware('cours.accessible')->group(function () {
-        // Groupes dans une classe (section) — l'étudiant crée et consulte son groupe
-        Route::get('/cours/{cours}/classes/{classe}/groupes', [GroupeController::class, 'index'])
-            ->name('groupes.index');
-
-        Route::get('/cours/{cours}/classes/{classe}/groupes/create', [GroupeController::class, 'create'])
-            ->name('groupes.create');
-
-        Route::post('/cours/{cours}/classes/{classe}/groupes', [GroupeController::class, 'store'])
-            ->name('groupes.store');
-
         // Notes collaboratives du groupe
         Route::post('/cours/{cours}/classes/{classe}/groupes/{groupe}/notes', [GroupeNoteController::class, 'store'])
             ->name('groupes.notes.store');
@@ -494,6 +539,18 @@ Route::middleware(['auth', 'role:etudiant'])->group(function () {
         Route::patch('/cours/{cours}/echeancier/{etape}/toggle-etudiant', [EcheancierController::class, 'toggleEtudiant'])
             ->name('echeancier.toggleEtudiant');
     });
+});
+
+// ─── Création de groupes — étudiants inscrits, enseignant du cours et admins ──
+Route::middleware(['auth', 'role:etudiant,enseignant', 'cours.accessible'])->group(function () {
+    Route::get('/cours/{cours}/classes/{classe}/groupes', [GroupeController::class, 'index'])
+        ->name('groupes.index');
+
+    Route::get('/cours/{cours}/classes/{classe}/groupes/create', [GroupeController::class, 'create'])
+        ->name('groupes.create');
+
+    Route::post('/cours/{cours}/classes/{classe}/groupes', [GroupeController::class, 'store'])
+        ->name('groupes.store');
 });
 
 // ─── Échanges groupe ↔ témoin + Consentement vidéo (tous les rôles auth concernés) ──
@@ -526,9 +583,6 @@ Route::middleware(['auth', 'role:enseignant,admin'])->group(function () {
 Route::middleware(['auth', 'role:etudiant', 'cours.accessible'])->group(function () {
     Route::put('/cours/{cours}/classes/{classe}/groupes/{groupe}/thematiques', [GroupeThematiqueController::class, 'update'])
         ->name('groupes.thematiques.update');
-
-    Route::put('/cours/{cours}/classes/{classe}/groupes/{groupe}/membres', [GroupeMembreController::class, 'update'])
-        ->name('groupes.membres.update');
 });
 
 // ─── Classes et Groupes (étudiant + enseignant + admin) ───────────────────────
@@ -536,6 +590,17 @@ Route::middleware(['auth', 'role:etudiant,enseignant,admin', 'cours.accessible']
     // Détail d'une classe (section)
     Route::get('/cours/{cours}/classes/{classe}', [ClasseController::class, 'show'])
         ->name('classes.show');
+
+    // Membres du groupe — créateur, enseignant du cours et admins (GroupePolicy::manageMembers)
+    Route::put('/cours/{cours}/classes/{classe}/groupes/{groupe}/membres', [GroupeMembreController::class, 'update'])
+        ->name('groupes.membres.update');
+
+    // Documents du cours — consultables aussi par les étudiants inscrits (CoursPolicy::viewDocuments)
+    Route::get('/cours/{cours}/documents/{document}/download', [CoursDocumentController::class, 'download'])
+        ->name('cours.documents.download');
+
+    Route::get('/cours/{cours}/documents/{document}/apercu', [CoursDocumentController::class, 'apercu'])
+        ->name('cours.documents.apercu');
 
     // Médias du groupe
     Route::post('/cours/{cours}/classes/{classe}/groupes/{groupe}/medias', [GroupeMediaController::class, 'store'])

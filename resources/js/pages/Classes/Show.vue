@@ -7,7 +7,9 @@ import {
     CheckCircle2,
     ChevronDown,
     Circle,
+    Download,
     ExternalLink,
+    Eye,
     FileBarChart,
     FileText,
     ListChecks,
@@ -19,6 +21,10 @@ import {
 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 import { accumulees as apercuNotesAccumulees } from '@/actions/App/Http/Controllers/Classe/ClasseNotesApercuController';
+import {
+    apercu as apercuDocument,
+    download as downloadDocument,
+} from '@/actions/App/Http/Controllers/Cours/CoursDocumentController';
 import ConfirmationModal from '@/components/shared/ConfirmationModal.vue';
 import Heading from '@/components/shared/Heading.vue';
 import InputError from '@/components/shared/InputError.vue';
@@ -41,7 +47,9 @@ import {
     SelectTrigger,
     SelectValue,
 } from '@/components/ui/select';
+import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
+import type { BreadcrumbItem } from '@/types';
 
 type Membre = {
     id: number;
@@ -150,6 +158,11 @@ type Props = {
 };
 
 const props = defineProps<Props>();
+
+const filAriane = useFilAriane();
+const breadcrumbs = computed<BreadcrumbItem[]>(() =>
+    filAriane.cheminClasse(props.cours, props.classe),
+);
 
 const statutsEtudiant = [
     { value: 'actif', label: 'Actif' },
@@ -261,8 +274,7 @@ function openEditEtudiant(etudiant: Etudiant): void {
     editEtudiantForm.nom = etudiant.nom;
     editEtudiantForm.email = etudiant.email;
     editEtudiantForm.no_da = etudiant.no_da ?? '';
-    editEtudiantForm.statut_cours =
-        etudiant.pivot?.statut_cours ?? 'actif';
+    editEtudiantForm.statut_cours = etudiant.pivot?.statut_cours ?? 'actif';
     showEditEtudiantDialog.value = true;
 }
 
@@ -349,7 +361,7 @@ function executeDeleteGroupe() {
 </script>
 
 <template>
-    <AppLayout>
+    <AppLayout :breadcrumbs="breadcrumbs">
         <Head :title="`${classe.code} — ${cours.nom_cours}`" />
 
         <div class="flex flex-col gap-6 p-6">
@@ -391,6 +403,13 @@ function executeDeleteGroupe() {
                             :class="{ '-rotate-180': ouvert.groupes }"
                         />
                     </button>
+                    <Button size="sm" as-child>
+                        <Link
+                            :href="`/cours/${cours.id}/classes/${classe.id}/groupes/create`"
+                        >
+                            {{ $t('classes.show.create_group') }}
+                        </Link>
+                    </Button>
                 </CardHeader>
                 <CardContent v-show="ouvert.groupes">
                     <div
@@ -418,13 +437,6 @@ function executeDeleteGroupe() {
                                                 n: groupe.numero,
                                             })
                                         }}
-                                    </p>
-                                    <p
-                                        v-if="groupe.temoin"
-                                        class="text-xs text-muted-foreground"
-                                    >
-                                        Témoin : {{ groupe.temoin.prenom }}
-                                        {{ groupe.temoin.nom }}
                                     </p>
                                 </div>
                                 <div class="flex shrink-0 gap-2">
@@ -491,6 +503,28 @@ function executeDeleteGroupe() {
                                         {{ th.nom }}
                                     </span>
                                 </div>
+                            </div>
+
+                            <!-- Témoin -->
+                            <div>
+                                <p
+                                    class="mb-1 text-xs font-medium text-muted-foreground"
+                                >
+                                    {{ $t('groupes.show.witness') }}
+                                </p>
+                                <span
+                                    v-if="groupe.temoin"
+                                    class="rounded-full bg-muted px-2 py-0.5 text-xs"
+                                >
+                                    {{ groupe.temoin.prenom }}
+                                    {{ groupe.temoin.nom }}
+                                </span>
+                                <span
+                                    v-else
+                                    class="text-xs text-muted-foreground"
+                                >
+                                    {{ $t('groupes.show.no_witness') }}
+                                </span>
                             </div>
                         </div>
                     </div>
@@ -1031,13 +1065,10 @@ function executeDeleteGroupe() {
                         Aucun document disponible pour l'instant.
                     </div>
                     <div v-else class="flex flex-col divide-y">
-                        <a
+                        <div
                             v-for="doc in documents"
                             :key="doc.id"
-                            :href="doc.url"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="-mx-6 flex items-center gap-3 px-6 py-3 transition-colors hover:bg-muted/50"
+                            class="flex items-center gap-3 py-3"
                         >
                             <FileText
                                 class="h-4 w-4 shrink-0 text-muted-foreground"
@@ -1050,7 +1081,45 @@ function executeDeleteGroupe() {
                             >
                                 {{ doc.type.toUpperCase() }}
                             </span>
-                        </a>
+                            <div class="flex shrink-0 gap-2">
+                                <BoutonTooltip
+                                    texte="Afficher ce document dans un nouvel onglet"
+                                    size="sm"
+                                    variant="outline"
+                                    as-child
+                                >
+                                    <a
+                                        :href="
+                                            apercuDocument.url({
+                                                cours: cours.id,
+                                                document: doc.id,
+                                            })
+                                        "
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                    >
+                                        <Eye class="h-4 w-4" />
+                                    </a>
+                                </BoutonTooltip>
+                                <BoutonTooltip
+                                    texte="Télécharger ce document"
+                                    size="sm"
+                                    variant="outline"
+                                    as-child
+                                >
+                                    <a
+                                        :href="
+                                            downloadDocument.url({
+                                                cours: cours.id,
+                                                document: doc.id,
+                                            })
+                                        "
+                                    >
+                                        <Download class="h-4 w-4" />
+                                    </a>
+                                </BoutonTooltip>
+                            </div>
+                        </div>
                     </div>
                 </CardContent>
             </Card>

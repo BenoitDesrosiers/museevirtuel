@@ -11,11 +11,14 @@ class GroupePolicy
     /**
      * Détermine si l'utilisateur peut créer un groupe dans la classe.
      *
-     * Réservé aux étudiants inscrits dans la classe.
+     * Réservé à l'enseignant du cours et aux étudiants inscrits à la classe.
+     * Le rôle étudiant est vérifié en plus de l'inscription : un compte d'un autre
+     * rôle rattaché par erreur au pivot ne doit pas pouvoir créer de groupe.
      */
     public function create(User $user, Classe $classe): bool
     {
-        return $classe->etudiants()->where('users.id', $user->id)->exists();
+        return ($user->isEnseignant() && $classe->cours->enseignant_id === $user->id)
+            || ($user->isEtudiant() && $classe->etudiants()->where('users.id', $user->id)->exists());
     }
 
     /**
@@ -75,11 +78,13 @@ class GroupePolicy
     /**
      * Détermine si l'utilisateur peut gérer les membres du groupe.
      *
-     * Réservé au créateur du groupe uniquement.
+     * Réservé au créateur du groupe, à l'enseignant du cours et aux admins.
      */
     public function manageMembers(User $user, Groupe $groupe): bool
     {
-        return $groupe->created_by === $user->id;
+        return $groupe->created_by === $user->id
+            || $user->isAdmin()
+            || ($user->isEnseignant() && $groupe->classe->cours->enseignant_id === $user->id);
     }
 
     /**
