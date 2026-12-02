@@ -69,6 +69,7 @@
         "dashboard": "Dashboard",
         "settings": "Settings",
         "logout": "Log out",
+        "switch_role": "Switch role",
         "roles": {
             "admin": "Administrator",
             "enseignant": "Teacher",

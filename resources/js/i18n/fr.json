@@ -70,6 +70,7 @@
         "dashboard": "Tableau de bord",
         "settings": "Paramètres",
         "logout": "Se déconnecter",
+        "switch_role": "Changer de rôle",
         "roles": {
             "admin": "Administrateur",
             "enseignant": "Enseignant(e)",

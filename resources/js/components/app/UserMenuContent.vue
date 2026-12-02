@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { Link, router, usePage } from '@inertiajs/vue3';
-import { LogOut, Settings } from 'lucide-vue-next';
+import { Settings } from 'lucide-vue-next';
 import { computed } from 'vue';
 import { useI18n } from 'vue-i18n';
 import SessionController from '@/actions/App/Http/Controllers/Auth/SessionController';
 import LocaleController from '@/actions/App/Http/Controllers/Settings/LocaleController';
+import UserInfo from '@/components/app/UserInfo.vue';
 import {
     DropdownMenuGroup,
     DropdownMenuItem,
@@ -14,8 +15,6 @@ import {
     DropdownMenuSubContent,
     DropdownMenuSubTrigger,
 } from '@/components/ui/dropdown-menu';
-import UserInfo from '@/components/app/UserInfo.vue';
-import { logout } from '@/routes';
 import { edit } from '@/routes/profile';
 import type { User } from '@/types';
 
@@ -30,10 +29,6 @@ useI18n();
 const page = usePage();
 const currentLocale = computed(() => page.props.locale as string);
 const currentRole = computed(() => page.props.auth.user.role);
-
-const handleLogout = () => {
-    router.flushAll();
-};
 
 const switchLocale = (locale: string) => {
     router.patch(
@@ -61,20 +56,20 @@ const switchRole = (role: 'enseignant' | 'etudiant') => {
         </div>
         <DropdownMenuSub>
             <DropdownMenuSubTrigger class="w-auto shrink-0 px-2">
-                Changer de rôle
+                {{ $t('nav.switch_role') }}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
                 <DropdownMenuItem
                     :class="{ 'bg-accent': currentRole === 'enseignant' }"
                     @click="switchRole('enseignant')"
                 >
-                    Enseignant
+                    {{ $t('nav.roles.enseignant') }}
                 </DropdownMenuItem>
                 <DropdownMenuItem
                     :class="{ 'bg-accent': currentRole === 'etudiant' }"
                     @click="switchRole('etudiant')"
                 >
-                    Étudiant
+                    {{ $t('nav.roles.etudiant') }}
                 </DropdownMenuItem>
             </DropdownMenuSubContent>
         </DropdownMenuSub>
@@ -113,17 +108,4 @@ const switchRole = (role: 'enseignant' | 'etudiant') => {
             🇬🇧 EN
         </button>
     </div>
-    <DropdownMenuSeparator />
-    <DropdownMenuItem :as-child="true">
-        <Link
-            class="block w-full cursor-pointer"
-            :href="logout()"
-            @click="handleLogout"
-            as="button"
-            data-test="logout-button"
-        >
-            <LogOut class="mr-2 h-4 w-4" />
-            {{ $t('nav.logout') }}
-        </Link>
-    </DropdownMenuItem>
 </template>

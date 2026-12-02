@@ -17,7 +17,7 @@ defineProps<{
 
 <template>
     <Card
-        class="h-full gap-1.5 px-5 py-4 transition-colors group-hover:border-primary/50 group-hover:bg-accent/50"
+        class="h-full gap-1.5 px-5 py-4 transition-colors"
     >
         <div
             class="flex items-center justify-between text-sm font-medium text-muted-foreground"
@@ -42,7 +42,8 @@ defineProps<{
         <div class="flex justify-end">
             <Link
                 :href="href"
-                class="inline-flex items-center gap-1.5 text-sm text-white-500 bg-green-500 p-1 rounded rounded-2
+                class="inline-flex transition-color text-white dark:text-neutral-950 items-center
+                gap-1.5 text-sm bg-green-500 p-1 rounded rounded-2
                 hover:bg-gray-400 text-gray-800 font-bold py-2 px-4 cursor-pointer"
             >
                 Consulter
