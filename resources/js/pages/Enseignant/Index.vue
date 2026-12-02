@@ -21,8 +21,20 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useFilAriane } from '@/composables/useFilAriane';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { create as createCours } from '@/routes/enseignant/cours';
-import { show as showTemoin } from '@/routes/enseignant/temoins';
+import { index as classesIndex } from '@/routes/enseignant/classes';
+import {
+    create as createCours,
+    index as coursIndex,
+} from '@/routes/enseignant/cours';
+import { index as groupesIndex } from '@/routes/enseignant/groupes';
+import { index as projetsIndex } from '@/routes/enseignant/projets';
+import {
+    index as temoinsIndex,
+    show as showTemoin,
+} from '@/routes/enseignant/temoins';
+import { index as thematiquesIndex } from '@/routes/enseignant/thematiques';
+import { index as visiosIndex } from '@/routes/enseignant/visios';
+import { accueil as museeAccueil } from '@/routes/musee/public';
 import { index as projetsGroupe } from '@/routes/projets';
 import type { BreadcrumbItem } from '@/types';
 import type {
@@ -129,6 +141,7 @@ function rejoindreVisio(jitsiRoom: string): void {
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <CarteIndicateur
                     :icone="BookOpen"
+                    :href="coursIndex.url()"
                     :libelle="t('enseignant.index.dashboard.kpi_courses')"
                     :valeur="indicateurs.cours"
                     :detail="
@@ -139,6 +152,7 @@ function rejoindreVisio(jitsiRoom: string): void {
                 />
                 <CarteIndicateur
                     :icone="School"
+                    :href="classesIndex.url()"
                     :libelle="t('enseignant.index.dashboard.kpi_classes')"
                     :valeur="indicateurs.classes"
                     :detail="
@@ -149,6 +163,7 @@ function rejoindreVisio(jitsiRoom: string): void {
                 />
                 <CarteIndicateur
                     :icone="Users"
+                    :href="groupesIndex.url()"
                     :libelle="t('enseignant.index.dashboard.kpi_groups')"
                     :valeur="indicateurs.groupes"
                     :detail="
@@ -159,6 +174,7 @@ function rejoindreVisio(jitsiRoom: string): void {
                 />
                 <CarteIndicateur
                     :icone="FolderKanban"
+                    :href="projetsIndex.url()"
                     :libelle="t('enseignant.index.dashboard.kpi_projects')"
                     :valeur="totalProjets"
                     :detail="
@@ -170,6 +186,7 @@ function rejoindreVisio(jitsiRoom: string): void {
                 />
                 <CarteIndicateur
                     :icone="UserCheck"
+                    :href="temoinsIndex.url()"
                     :libelle="t('enseignant.index.dashboard.kpi_elders')"
                     :valeur="indicateurs.temoinsApprouves"
                     :detail="
@@ -181,6 +198,7 @@ function rejoindreVisio(jitsiRoom: string): void {
                 />
                 <CarteIndicateur
                     :icone="Video"
+                    :href="visiosIndex.url()"
                     :libelle="t('enseignant.index.dashboard.kpi_visios')"
                     :valeur="indicateurs.visiosAVenir"
                     :detail="
@@ -191,6 +209,7 @@ function rejoindreVisio(jitsiRoom: string): void {
                 />
                 <CarteIndicateur
                     :icone="Landmark"
+                    :href="museeAccueil.url()"
                     :libelle="t('enseignant.index.dashboard.kpi_museum')"
                     :valeur="indicateurs.publicationsMusee"
                     :detail="
@@ -202,6 +221,7 @@ function rejoindreVisio(jitsiRoom: string): void {
                 />
                 <CarteIndicateur
                     :icone="Layers"
+                    :href="thematiquesIndex.url()"
                     :libelle="t('enseignant.index.dashboard.kpi_thematics')"
                     :valeur="indicateurs.thematiques"
                     :detail="

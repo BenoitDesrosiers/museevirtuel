@@ -119,7 +119,7 @@ test('enseignant voit les thematiques de tout son cegep', function () {
 
     // Enseignant A doit voir les 2 thématiques du cégep
     $this->actingAs($ensA)
-        ->get('/enseignant')
+        ->get(route('enseignant.thematiques.index'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page->has('thematiques', 2));
 });
@@ -135,7 +135,7 @@ test('enseignant ne voit pas les thematiques d_un autre cegep', function () {
     Thematique::factory()->create(['enseignant_id' => $ens2->id, 'etablissement_id' => $cegep2->id]);
 
     $this->actingAs($ens1)
-        ->get('/enseignant')
+        ->get(route('enseignant.thematiques.index'))
         ->assertOk()
         ->assertInertia(fn ($page) => $page->has('thematiques', 1));
 });

@@ -4,7 +4,7 @@ use App\Models\Classe;
 use App\Models\Cours;
 use App\Models\User;
 
-test("l'index enseignant retourne le nombre d'étudiants inscrits par cours", function () {
+test("la page Cours retourne le nombre d'étudiants inscrits par cours", function () {
     $enseignant = User::factory()->create(['role' => 'enseignant']);
     $etudiant = User::factory()->create(['role' => 'etudiant']);
     $autreEtudiant = User::factory()->create(['role' => 'etudiant']);
@@ -24,7 +24,7 @@ test("l'index enseignant retourne le nombre d'étudiants inscrits par cours", fu
 
     $coursRetournes = collect(
         $this->actingAs($enseignant)
-            ->get('/enseignant')
+            ->get(route('enseignant.cours.index'))
             ->assertOk()
             ->inertiaProps('cours'),
     );
